@@ -1,4 +1,7 @@
 class Race < ApplicationRecord
+  has_many :race_entries, dependent: :destroy
+  has_many :students, through: :race_entries
+
   validates :name, presence: true, uniqueness: true
 
   enum :state, { pending: 0, ready: 1, finished: 2 }, default: :pending
