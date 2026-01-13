@@ -1,0 +1,53 @@
+<div class="flex justify-between items-center mb-8 flex-wrap gap-4">
+  <div>
+    <h1 class="text-3xl font-bold text-gray-800">Edit Race</h1>
+    <p class="text-gray-500 mt-1">Update race details</p>
+  </div>
+  <%= link_to "← Back to Race", @race, class: btn_classes(:secondary) %>
+</div>
+
+<div class="<%= card_classes %>">
+  <div class="<%= card_body_classes %>">
+    <% if @race.errors.any? %>
+      <div class="bg-red-100 border border-red-500 rounded-lg p-4 mb-6">
+        <h3 class="text-red-700 font-semibold mb-2"><%= pluralize(@race.errors.count, "error") %> prevented this race from being saved:</h3>
+        <ul class="list-disc ml-6 text-red-700">
+          <% @race.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <%= form_with model: @race do |f| %>
+      <div class="mb-6">
+        <%= f.label :name, "Race Name", class: label_classes %>
+        <%= f.text_field :name, class: input_classes %>
+      </div>
+
+      <div class="mb-6">
+        <label class="<%= label_classes %>">Assign Students to Lanes</label>
+        <p class="text-sm text-gray-500 mb-4">Select a student for each lane (at least 2 students required)</p>
+        
+        <div class="space-y-3">
+          <%= f.fields_for :race_entries, @race.race_entries.sort_by(&:lane) do |entry_form| %>
+            <div class="grid grid-cols-[80px_1fr] gap-4 items-center p-4 bg-gray-50 rounded-lg">
+              <div class="<%= lane_badge_classes %>"><%= entry_form.object.lane %></div>
+              <%= entry_form.hidden_field :id if entry_form.object.persisted? %>
+              <%= entry_form.hidden_field :lane %>
+              <%= entry_form.select :student_id,
+                  [["-- Select Student --", ""]] + @students.map { |s| [s.full_name, s.id] },
+                  {},
+                  class: input_classes %>
+            </div>
+          <% end %>
+        </div>
+      </div>
+
+      <div class="flex gap-4 mt-8">
+        <%= f.submit "Update Race", class: btn_classes(:primary) %>
+        <%= link_to "Cancel", @race, class: btn_classes(:secondary) %>
+      </div>
+    <% end %>
+  </div>
+</div>

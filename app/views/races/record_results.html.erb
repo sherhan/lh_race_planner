@@ -1,0 +1,44 @@
+<div class="flex justify-between items-center mb-8 flex-wrap gap-4">
+  <div>
+    <h1 class="text-3xl font-bold text-gray-800">Record Results</h1>
+    <p class="text-gray-500 mt-1"><%= @race.name %></p>
+  </div>
+  <%= link_to "← Back to Race", @race, class: btn_classes(:secondary) %>
+</div>
+
+<div class="<%= card_classes %>">
+  <div class="<%= card_header_classes %>">
+    <h2 class="text-xl font-semibold text-gray-800">Enter Final Places</h2>
+  </div>
+  <div class="<%= card_body_classes %>">
+    <p class="text-sm text-gray-500 mb-6">Enter the finishing place (1st, 2nd, 3rd, etc.) for each student</p>
+
+    <%= form_with url: save_results_race_path(@race), method: :patch do |f| %>
+      <div class="space-y-3">
+        <% @race_entries.each do |entry| %>
+          <div class="grid grid-cols-[80px_1fr_120px] gap-4 items-center p-4 bg-gray-50 rounded-lg">
+            <div class="<%= lane_badge_classes %>"><%= entry.lane %></div>
+            <div class="flex flex-col">
+              <span class="font-semibold text-gray-800"><%= entry.student.full_name %></span>
+              <span class="text-sm text-gray-500">Lane <%= entry.lane %></span>
+            </div>
+            <input type="number" 
+                   name="entries[<%= entry.id %>][place]" 
+                   value="<%= entry.place %>"
+                   min="1" 
+                   max="<%= @race_entries.count %>"
+                   class="w-full px-4 py-3 border-2 border-gray-200 rounded-lg text-xl font-bold text-center focus:outline-none focus:border-orange-500 transition-colors"
+                   placeholder="#">
+          </div>
+        <% end %>
+      </div>
+
+      <div class="flex gap-4 justify-center mt-8">
+        <%= f.submit "💾 Save Results", class: btn_classes(:primary) %>
+        <% if @race.all_places_recorded? %>
+          <%= link_to "🏁 Finish Race", finish_race_path(@race), class: btn_classes(:success), data: { turbo_method: :patch } %>
+        <% end %>
+      </div>
+    <% end %>
+  </div>
+</div>

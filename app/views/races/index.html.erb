@@ -1,0 +1,57 @@
+<div class="flex justify-between items-center mb-8 flex-wrap gap-4">
+  <div>
+    <h1 class="text-3xl font-bold text-gray-800">All Races</h1>
+    <p class="text-gray-500 mt-1">Manage and view all race events</p>
+  </div>
+  <%= link_to "➕ New Race", new_race_path, class: btn_classes(:primary) %>
+</div>
+
+<div class="<%= card_classes %>">
+  <div class="<%= card_body_classes %>">
+    <% if @races.any? %>
+      <div class="overflow-x-auto">
+        <table class="w-full">
+          <thead>
+            <tr class="border-b border-gray-200">
+              <th class="px-4 py-3 text-left bg-gray-50 font-semibold text-gray-600 text-sm uppercase tracking-wide">Race Name</th>
+              <th class="px-4 py-3 text-left bg-gray-50 font-semibold text-gray-600 text-sm uppercase tracking-wide">Status</th>
+              <th class="px-4 py-3 text-left bg-gray-50 font-semibold text-gray-600 text-sm uppercase tracking-wide">Students</th>
+              <th class="px-4 py-3 text-left bg-gray-50 font-semibold text-gray-600 text-sm uppercase tracking-wide">Created</th>
+              <th class="px-4 py-3 text-left bg-gray-50 font-semibold text-gray-600 text-sm uppercase tracking-wide">Actions</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-gray-200">
+            <% @races.each do |race| %>
+              <tr class="hover:bg-gray-50 transition-colors">
+                <td class="px-4 py-4">
+                  <%= link_to race.name, race, class: "font-semibold text-gray-800 no-underline hover:text-orange-500 transition-colors" %>
+                </td>
+                <td class="px-4 py-4">
+                  <span class="<%= badge_classes(race.state) %>"><%= race.state_name %></span>
+                </td>
+                <td class="px-4 py-4 text-gray-600"><%= race.race_entries.count %> students</td>
+                <td class="px-4 py-4 text-gray-600"><%= race.created_at.strftime("%b %d, %Y") %></td>
+                <td class="px-4 py-4">
+                  <div class="flex gap-2">
+                    <%= link_to "View", race, class: btn_classes(:secondary, :sm) %>
+                    <% if race.pending? %>
+                      <%= link_to "Edit", edit_race_path(race), class: btn_classes(:outline, :sm) %>
+                    <% elsif race.ready? %>
+                      <%= link_to "Results", record_results_race_path(race), class: btn_classes(:primary, :sm) %>
+                    <% end %>
+                  </div>
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    <% else %>
+      <div class="text-center py-12 text-gray-500">
+        <div class="text-6xl mb-4 opacity-50">🏃</div>
+        <p class="text-lg mb-4">No races have been created yet</p>
+        <%= link_to "Create your first race", new_race_path, class: btn_classes(:primary) %>
+      </div>
+    <% end %>
+  </div>
+</div>

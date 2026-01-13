@@ -1,0 +1,104 @@
+<div class="flex justify-between items-center mb-8 flex-wrap gap-4">
+  <div>
+    <h1 class="text-3xl font-bold text-gray-800"><%= @race.name %></h1>
+    <p class="text-gray-500 mt-1">Race Details</p>
+  </div>
+  <%= link_to "← Back to Races", races_path, class: btn_classes(:secondary) %>
+</div>
+
+<div class="space-y-6">
+  <!-- Status Bar -->
+  <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-lg flex-wrap">
+    <span class="<%= badge_classes(@race.state) %> text-base px-4 py-2">
+      <%= @race.state_name %>
+    </span>
+    
+    <div class="flex gap-3 flex-wrap">
+      <% if @race.pending? %>
+        <% if @race.race_entries.count >= 2 %>
+          <%= button_to "✓ Mark as Ready", make_ready_race_path(@race), method: :patch, class: btn_classes(:success) %>
+        <% else %>
+          <span class="text-sm text-gray-500 self-center">Need at least 2 students to mark as ready</span>
+        <% end %>
+        <%= link_to "✏️ Edit Race", edit_race_path(@race), class: btn_classes(:outline) %>
+      <% elsif @race.ready? %>
+        <%= link_to "📝 Record Results", record_results_race_path(@race), class: btn_classes(:primary) %>
+        <% if @race.all_places_recorded? %>
+          <%= button_to "🏁 Finish Race", finish_race_path(@race), method: :patch, class: btn_classes(:success) %>
+        <% end %>
+      <% end %>
+      
+      <%= button_to "🗑️ Delete", @race, method: :delete, class: btn_classes(:danger), 
+          data: { turbo_confirm: "Are you sure you want to delete this race?" } %>
+    </div>
+  </div>
+
+  <% if @race.finished? %>
+    <!-- Results Card -->
+    <div class="<%= card_classes %>">
+      <div class="<%= card_header_classes %>">
+        <h2 class="text-xl font-semibold text-gray-800">🏆 Race Results</h2>
+      </div>
+      <div class="<%= card_body_classes %>">
+        <div class="overflow-x-auto">
+          <table class="w-full">
+            <thead>
+              <tr class="border-b border-gray-200">
+                <th class="px-4 py-3 text-left bg-gray-50 font-semibold text-gray-600 text-sm uppercase tracking-wide w-20">Place</th>
+                <th class="px-4 py-3 text-left bg-gray-50 font-semibold text-gray-600 text-sm uppercase tracking-wide">Student</th>
+                <th class="px-4 py-3 text-left bg-gray-50 font-semibold text-gray-600 text-sm uppercase tracking-wide">Lane</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200">
+              <% @race.results.each do |entry| %>
+                <tr class="hover:bg-gray-50">
+                  <td class="px-4 py-4">
+                    <span class="<%= place_badge_classes(entry.place) %>"><%= entry.place %></span>
+                  </td>
+                  <td class="px-4 py-4">
+                    <strong class="text-gray-800"><%= entry.student.full_name %></strong>
+                    <% if entry.place == 1 %>
+                      🥇
+                    <% elsif entry.place == 2 %>
+                      🥈
+                    <% elsif entry.place == 3 %>
+                      🥉
+                    <% end %>
+                  </td>
+                  <td class="px-4 py-4 text-gray-600">Lane <%= entry.lane %></td>
+                </tr>
+              <% end %>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  <% else %>
+    <!-- Participants Card -->
+    <div class="<%= card_classes %>">
+      <div class="<%= card_header_classes %>">
+        <h2 class="text-xl font-semibold text-gray-800">👥 Participants (<%= @race.race_entries.count %>)</h2>
+      </div>
+      <div class="<%= card_body_classes %>">
+        <% if @race.race_entries.any? %>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <% @race.race_entries.ordered_by_lane.includes(:student).each do |entry| %>
+              <div class="flex items-center gap-4 p-4 bg-gray-50 rounded-lg">
+                <div class="<%= lane_badge_classes %>"><%= entry.lane %></div>
+                <div class="flex-1">
+                  <span class="font-semibold text-gray-800 block"><%= entry.student.full_name %></span>
+                  <span class="text-sm text-gray-500">Lane <%= entry.lane %></span>
+                </div>
+              </div>
+            <% end %>
+          </div>
+        <% else %>
+          <div class="text-center py-8 text-gray-500">
+            <p class="text-lg mb-4">No students assigned to this race yet</p>
+            <%= link_to "Edit race to add students", edit_race_path(@race), class: btn_classes(:primary) %>
+          </div>
+        <% end %>
+      </div>
+    </div>
+  <% end %>
+</div>
