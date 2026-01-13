@@ -1,16 +1,54 @@
 <!DOCTYPE html>
-<html>
+<html class="h-full">
   <head>
-    <title>LiveHeatsRacePlanner</title>
+    <title>Race Day Planner</title>
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
 
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= stylesheet_link_tag "application", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body>
-    <%= yield %>
+  <body class="h-full flex flex-col bg-gradient-to-br from-gray-50 to-gray-100 font-sans text-gray-700 leading-relaxed">
+    <!-- Navigation -->
+    <nav class="bg-gray-800 py-4 shadow-lg sticky top-0 z-50">
+      <div class="max-w-6xl mx-auto px-8 flex justify-between items-center">
+        <a href="<%= root_path %>" class="flex items-center gap-3 text-white font-bold text-2xl no-underline">
+          <span class="text-3xl animate-bounce-slow">🏃</span>
+          <span>Race Day</span>
+        </a>
+        <div class="flex gap-2">
+          <%= link_to "Students", students_path, class: "text-white no-underline px-4 py-2 rounded-lg font-medium hover:bg-white/15 transition-colors duration-200" %>
+        </div>
+      </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-6xl mx-auto p-8 w-full">
+      <% if notice %>
+        <div class="p-4 rounded-lg mb-6 font-medium bg-green-100 text-green-700 border-l-4 border-green-500 animate-slide-in">
+          <%= notice %>
+        </div>
+      <% end %>
+
+      <% if alert %>
+        <div class="p-4 rounded-lg mb-6 font-medium bg-red-100 text-red-700 border-l-4 border-red-500 animate-slide-in">
+          <%= alert %>
+        </div>
+      <% end %>
+
+      <%= yield %>
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-gray-400 text-center py-6 mt-auto">
+      <p>School Race Day Management System</p>
+    </footer>
   </body>
 </html>

@@ -33,3 +33,11 @@
 
 # Ignore master key for decrypting credentials and more.
 /config/master.key
+
+/app/assets/builds/*
+!/app/assets/builds/.keep
+app/assets/.DS_Store
+app/assets/builds/.keep
+app/assets/config/manifest.js
+bin/dev
+app/assets/config/manifest.js

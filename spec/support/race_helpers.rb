@@ -22,4 +22,5 @@ end
 RSpec.configure do |config|
   config.include RaceHelpers, type: :system
   config.include RaceHelpers, type: :model
+  config.include RaceHelpers, type: :request
 end

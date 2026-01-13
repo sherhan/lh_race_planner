@@ -1,0 +1,39 @@
+<div class="flex justify-between items-center mb-8 flex-wrap gap-4">
+  <div>
+    <h1 class="text-3xl font-bold text-gray-800">Edit Student</h1>
+    <p class="text-gray-500 mt-1">Update student details</p>
+  </div>
+  <%= link_to "← Back to Students", students_path, class: btn_classes(:secondary) %>
+</div>
+
+<div class="<%= card_classes %>">
+  <div class="<%= card_body_classes %>">
+    <% if @student.errors.any? %>
+      <div class="bg-red-100 border border-red-500 rounded-lg p-4 mb-6">
+        <h3 class="text-red-700 font-semibold mb-2"><%= pluralize(@student.errors.count, "error") %> prevented this student from being saved:</h3>
+        <ul class="list-disc ml-6 text-red-700">
+          <% @student.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <%= form_with model: @student do |f| %>
+      <div class="mb-6">
+        <%= f.label :first_name, "First Name", class: label_classes %>
+        <%= f.text_field :first_name, class: input_classes %>
+      </div>
+
+      <div class="mb-6">
+        <%= f.label :last_name, "Last Name", class: label_classes %>
+        <%= f.text_field :last_name, class: input_classes %>
+      </div>
+
+      <div class="flex gap-4 mt-8">
+        <%= f.submit "Update Student", class: btn_classes(:primary) %>
+        <%= link_to "Cancel", students_path, class: btn_classes(:secondary) %>
+      </div>
+    <% end %>
+  </div>
+</div>
